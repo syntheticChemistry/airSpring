@@ -13,7 +13,7 @@ use airspring_barracuda::validation::{ValidationHarness, banner, init_tracing, s
 
 const DEFAULT_TARGETS_PATH: &str = concat!(
     env!("CARGO_MANIFEST_DIR"),
-    "/../../../../gardens/foundation/data/targets/thread06_ag_targets.toml"
+    "/../../../../ecoPrimals/whitePaper/ingested/projectFOUNDATION/data/targets/thread06_ag_targets.toml"
 );
 
 fn resolve_targets_path() -> String {
@@ -134,7 +134,7 @@ fn main() {
         Ok(c) => c,
         Err(e) => {
             println!("  SKIP: cannot read targets file: {e}");
-            println!("  Set FOUNDATION_TARGETS_PATH or clone foundation repo to gardens/");
+            println!("  Set FOUNDATION_TARGETS_PATH or read ecoPrimals/whitePaper/ingested/projectFOUNDATION");
             v.check_bool("targets file readable", false);
             v.finish();
         }

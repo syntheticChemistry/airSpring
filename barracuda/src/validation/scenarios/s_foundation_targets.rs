@@ -26,7 +26,7 @@ pub const SCENARIO: Scenario = Scenario {
 
 const DEFAULT_TARGETS_PATH: &str = concat!(
     env!("CARGO_MANIFEST_DIR"),
-    "/../../../../gardens/foundation/data/targets/thread06_ag_targets.toml"
+    "/../../../ecoPrimals/whitePaper/ingested/projectFOUNDATION/data/targets/thread06_ag_targets.toml"
 );
 
 fn resolve_targets_path() -> String {
@@ -109,7 +109,7 @@ pub fn run(v: &mut ValidationHarness) {
 
     let Ok(content) = std::fs::read_to_string(&path) else {
         println!("  SKIP: cannot read targets file");
-        println!("  Set FOUNDATION_TARGETS_PATH or clone foundation repo to gardens/");
+        println!("  Set FOUNDATION_TARGETS_PATH or read ecoPrimals/whitePaper/ingested/projectFOUNDATION");
         return;
     };
 

@@ -24,7 +24,7 @@ fn resolve_manifest_path() -> PathBuf {
     }
     if let Ok(eco) = std::env::var("ECOPRIMALS_ROOT") {
         return PathBuf::from(eco)
-            .join("springs/primalSpring/graphs/downstream/downstream_manifest.toml");
+            .join("syntheticChemistry/primalSpring/graphs/downstream/downstream_manifest.toml");
     }
     PathBuf::from(DEFAULT_MANIFEST_PATH)
 }
