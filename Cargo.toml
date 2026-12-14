@@ -30,7 +30,7 @@ return_self_not_must_use = "allow"
 airspring-barracuda = { path = "barracuda" }
 
 # External ecosystem crates (path deps into sibling primals)
-barracuda = { version = "0.4.0", path = "../../primals/barraCuda/crates/barracuda", default-features = false }
+barracuda = { package = "primal-barracuda", version = "0.4.0", path = "../../primals/barraCuda/crates/barracuda", default-features = false }
 bingocube-nautilus = { version = "0.1.0", path = "../../primals/bingoCube/nautilus" }
 akida-driver = { path = "../../primals/toadStool/crates/neuromorphic/akida-driver" }
 primalspring = { version = "0.9.25", path = "../primalSpring/ecoPrimal" }
