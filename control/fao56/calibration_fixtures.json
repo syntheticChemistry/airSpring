@@ -1,0 +1,38 @@
+{
+  "equation": "FAO-56 Eq. 6",
+  "rounding": "half_away_from_zero at 1000 units per whole unit",
+  "cases": [
+    {
+      "id": "bangkok_paper_intermediates",
+      "rn": 14.33,
+      "g": 0.14,
+      "tmean_c": 30.2,
+      "u2": 2.0,
+      "vpd": 1.57,
+      "delta": 0.246,
+      "gamma": 0.0674
+    },
+    {
+      "id": "negative_vpd",
+      "rn": 10.0,
+      "g": 0.0,
+      "tmean_c": 20.0,
+      "u2": 1.0,
+      "vpd": -0.5,
+      "delta": 0.145,
+      "gamma": 0.067
+    },
+    {
+      "id": "published_denominator_zero",
+      "rn": 10.0,
+      "g": 0.0,
+      "tmean_c": -273.0,
+      "u2": 1.0,
+      "vpd": 1.0,
+      "delta": 0.1,
+      "gamma": 0.06
+    }
+  ],
+  "decimals": ["1.0005", "-1.0005", "2.0005", "0.0004", "1.00049", "999.9995", "1000.0005"],
+  "f64_edges": [0.0, -0.0, 1.25, -1.25, "NaN", "Infinity", 1e20]
+}

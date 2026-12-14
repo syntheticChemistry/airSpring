@@ -111,6 +111,7 @@ pub mod io;
 pub mod ipc;
 pub mod math;
 pub mod methods;
+#[cfg(not(target_arch = "wasm32"))]
 pub mod nautilus;
 pub mod niche;
 #[cfg(feature = "npu")]

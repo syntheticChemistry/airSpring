@@ -6,6 +6,7 @@
 resolver = "3"
 members = [
     "barracuda",
+    "fao56-wasm",
     "metalForge/forge",
     "experiments/exp001_local_science_parity",
     "experiments/exp002_composition_parity",
@@ -31,7 +32,7 @@ airspring-barracuda = { path = "barracuda" }
 
 # External ecosystem crates (path deps into sibling primals)
 barracuda = { package = "primal-barracuda", version = "0.4.0", path = "../../ecoPrimals/barraCuda/crates/barracuda", default-features = false }
-bingocube-nautilus = { version = "0.5.0", path = "../../ecoPrimals/bingoCube/crates/nautilus" }
+bingocube-nautilus = { package = "primal-bingocube-nautilus", version = "0.5.0", path = "../../ecoPrimals/bingoCube/crates/nautilus" }
 akida-driver = { path = "../../ecoPrimals/toadStool/crates/neuromorphic/akida-driver" }
 primalspring = { version = "0.9.25", path = "../primalSpring/ecoPrimal" }
 

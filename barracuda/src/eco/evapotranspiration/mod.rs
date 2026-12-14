@@ -17,8 +17,10 @@
 //! FAO Irrigation and Drainage Paper 56, Rome.
 
 mod atmosphere;
+mod compose;
 mod hargreaves;
 mod penman_monteith;
+mod report;
 mod priestley_taylor;
 mod radiation;
 
@@ -51,9 +53,13 @@ pub use atmosphere::{
     vapour_pressure_slope, wind_speed_at_2m,
 };
 pub use hargreaves::hargreaves_et0;
+pub use compose::{Fao56Receipt, Fao56Request, compose_fao56, compose_fao56_json};
 pub use penman_monteith::{
     DailyEt0Input, Et0Result, daily_et0, daily_et0_pt_and_pm, fao56_penman_monteith,
+    fao56_penman_monteith_offset, FAO56_PUBLISHED_KELVIN_OFFSET, FAO56_RADIATION_KELVIN_OFFSET,
+    PHYSICAL_KELVIN_OFFSET,
 };
+pub use report::{format_milli, milli_from_f64, report_decimal};
 pub use priestley_taylor::priestley_taylor_et0;
 pub use radiation::{
     soil_heat_flux_monthly, solar_radiation_from_sunshine, solar_radiation_from_temperature,

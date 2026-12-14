@@ -22,9 +22,18 @@ use super::atmosphere;
 
 /// Latent heat conversion: MJ/m²/day → mm/day. FAO-56 (1/λ at 20°C).
 const MJ_TO_MM: f64 = 0.408;
-/// Celsius to Kelvin offset. FAO-56 Eq. 6 uses T+273; 273.15 is the
-/// standard conversion for thermodynamic consistency.
+/// Historical airSpring default. FAO-56 Eq. 6 prints T+273.
+/// This constant is the physical Celsius-to-kelvin offset and is not the
+/// published equation. Callers that need the paper use
+/// [`FAO56_PUBLISHED_KELVIN_OFFSET`].
 const CELSIUS_TO_KELVIN: f64 = 273.15;
+
+/// FAO-56 Eq. 6 as printed: T+273.
+pub const FAO56_PUBLISHED_KELVIN_OFFSET: f64 = 273.0;
+/// Physical Celsius-to-kelvin conversion. Not the printed Eq. 6 offset.
+pub const PHYSICAL_KELVIN_OFFSET: f64 = 273.15;
+/// FAO-56 Eq. 39 radiation offset. Distinct from Eq. 6.
+pub const FAO56_RADIATION_KELVIN_OFFSET: f64 = 273.16;
 /// Penman-Monteith wind term numerator (900). FAO-56 Eq. 6.
 const FAO56_PM_WIND_NUMERATOR: f64 = 900.0;
 /// Penman-Monteith wind term u₂ coefficient. FAO-56 Eq. 6: γ(1 + 0.34 u₂).
@@ -110,6 +119,44 @@ pub fn fao56_penman_monteith(
     );
     let denominator = gamma.mul_add(FAO56_PM_WIND_U2_COEFF.mul_add(u2, 1.0), delta);
     (numerator / denominator).max(0.0)
+}
+
+/// Eq. 6 with an explicit kelvin offset. Does not clamp a negative result.
+///
+/// A zero or non-finite temperature denominator returns NaN. The historical
+/// [`fao56_penman_monteith`] entry point still uses 273.15 and still clamps.
+#[must_use]
+pub fn fao56_penman_monteith_offset(
+    rn: f64,
+    g: f64,
+    tmean_c: f64,
+    u2: f64,
+    vpd_kpa: f64,
+    delta: f64,
+    gamma: f64,
+    kelvin_offset: f64,
+) -> f64 {
+    let temperature = tmean_c + kelvin_offset;
+    if !rn.is_finite()
+        || !g.is_finite()
+        || !tmean_c.is_finite()
+        || !u2.is_finite()
+        || !vpd_kpa.is_finite()
+        || !delta.is_finite()
+        || !gamma.is_finite()
+        || !kelvin_offset.is_finite()
+        || !temperature.is_finite()
+        || temperature == 0.0
+    {
+        return f64::NAN;
+    }
+    let numerator = 0.408 * delta * (rn - g)
+        + gamma * (900.0 / temperature) * u2 * vpd_kpa;
+    let denominator = delta + gamma * (1.0 + 0.34 * u2);
+    if denominator == 0.0 {
+        return f64::NAN;
+    }
+    numerator / denominator
 }
 
 /// Compute daily FAO-56 Penman-Monteith reference ET₀.

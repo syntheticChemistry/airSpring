@@ -159,6 +159,7 @@ pub trait HttpTransport {
 /// as a capability. TLS is handled by Songbird's pure-Rust TLS 1.3 stack
 /// with crypto delegated to `BearDog` — zero C dependencies in the HTTPS path.
 pub struct SongbirdTransport {
+    #[cfg_attr(not(unix), allow(dead_code))]
     socket_path: std::path::PathBuf,
 }
 
@@ -204,6 +205,15 @@ impl HttpTransport for SongbirdTransport {
     }
 
     fn get(&self, url: &str) -> Result<HttpResponse, DataError> {
+        #[cfg(not(unix))]
+        {
+            let _ = (self, url);
+            return Err(DataError::Io(std::io::Error::other(
+                "songbird socket transport requires a unix domain socket",
+            )));
+        }
+        #[cfg(unix)]
+        {
         use std::io::{Read, Write};
         use std::os::unix::net::UnixStream;
 
@@ -268,6 +278,7 @@ impl HttpTransport for SongbirdTransport {
         let body = result["body"].as_str().unwrap_or("").to_string();
 
         Ok(HttpResponse { status, body })
+        }
     }
 }
 

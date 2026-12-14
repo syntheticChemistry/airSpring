@@ -154,17 +154,80 @@ def soil_heat_flux_monthly(t_month: float, t_month_prev: float) -> float:
 
 def fao56_penman_monteith(rn: float, G: float, tmean_c: float,
                            u2: float, vpd_kpa: float,
-                           delta: float, gamma: float) -> float:
+                           delta: float, gamma: float,
+                           kelvin_offset: float = 273.0) -> float:
     """
     FAO-56 Eq. 6: Reference evapotranspiration ET₀ (mm/day)
 
-      ET₀ = [0.408 Δ(Rn - G) + γ (900/(T+273)) u₂ (es - ea)]
+      ET₀ = [0.408 Δ(Rn - G) + γ (900/(T+offset)) u₂ (es - ea)]
             / [Δ + γ(1 + 0.34 u₂)]
+
+    The default offset is the printed T+273. Pass 273.15 to match the
+    historical airSpring Rust entry point. A zero temperature denominator
+    returns NaN. This function does not clamp a negative result.
     """
+    temperature = tmean_c + kelvin_offset
+    if temperature == 0.0 or not math.isfinite(temperature):
+        return math.nan
     numerator = (0.408 * delta * (rn - G) +
-                 gamma * (900.0 / (tmean_c + 273.0)) * u2 * vpd_kpa)
+                 gamma * (900.0 / temperature) * u2 * vpd_kpa)
     denominator = delta + gamma * (1.0 + 0.34 * u2)
+    if denominator == 0.0:
+        return math.nan
     return numerator / denominator
+
+
+def milli_from_f64(value: float):
+    """Thousandths, half away from zero, from an f64. Not a decimal tie test."""
+    if not math.isfinite(value):
+        return None, "non_finite"
+    scaled = value * 1000.0
+    if not math.isfinite(scaled) or abs(scaled) > 9.22e18:
+        return None, "overflow"
+    rounded = math.floor(abs(scaled) + 0.5)
+    if scaled < 0:
+        rounded = -rounded
+    return int(rounded), "ok"
+
+
+def report_decimal(text: str):
+    """Round a decimal string to thousandths, half away from zero."""
+    trimmed = text.strip()
+    sign = ""
+    digits = trimmed
+    if trimmed.startswith("-"):
+        sign = "-"
+        digits = trimmed[1:]
+    elif trimmed.startswith("+"):
+        digits = trimmed[1:]
+    if digits.lower() in ("", "nan", "inf", "infinity"):
+        return None, "non_finite"
+    if digits.count(".") > 1:
+        return None, "invalid"
+    whole, _, frac = digits.partition(".")
+    if not whole.isdigit() or not frac.isdigit():
+        return None, "invalid"
+    kept = frac[:3].ljust(3, "0")
+    rest = frac[3:]
+    round_up = rest[:1] >= "5" if rest else False
+    body = whole + kept
+    if round_up:
+        chars = list(body)
+        carry = True
+        for index in range(len(chars) - 1, -1, -1):
+            if not carry:
+                break
+            if chars[index] == "9":
+                chars[index] = "0"
+            else:
+                chars[index] = chr(ord(chars[index]) + 1)
+                carry = False
+        if carry:
+            chars.insert(0, "1")
+        body = "".join(chars)
+    whole_out, frac_out = body[:-3], body[-3:]
+    shown = sign if any(ch != "0" for ch in body) else ""
+    return f"{shown}{int(whole_out):03d}.{frac_out}", "ok"
 
 
 # ---------------------------------------------------------------------------
